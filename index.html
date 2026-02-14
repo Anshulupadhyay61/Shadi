@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Anurag & Laxmi Wedding</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Flip Card */
+        .flip-card {
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card:hover .flip-card-inner,
+        .rotate {
+            transform: rotateY(180deg);
+        }
+
+        .flip-front,
+        .flip-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+
+        .flip-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Gold + Glow */
+        .gold {
+            border: 4px solid #d4af37;
+            box-shadow: 0 0 25px rgba(212, 175, 55, .35);
+        }
+
+        .gold:hover {
+            box-shadow: 0 0 40px rgba(212, 175, 55, .6);
+        }
+
+        /* Petals */
+        .petal {
+            position: fixed;
+            top: -10%;
+            width: 22px;
+            height: 22px;
+            background: radial-gradient(circle, #f9c5d1, #f2789f);
+            border-radius: 50% 50% 50% 0;
+            opacity: .7;
+            animation: fall linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateX(120px) rotate(360deg);
+                top: 110%;
+            }
+        }
+
+        /* Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: 1s;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Diya */
+        .diya {
+            width: 16px;
+            height: 16px;
+            background: orange;
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(255, 183, 77, .9);
+            animation: flicker 1.5s infinite alternate;
+        }
+
+        @keyframes flicker {
+            from {
+                opacity: .7
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        /* Royal BG */
+        .royal-bg {
+            background: linear-gradient(135deg, #fff1eb, #ace0f9);
+        }
+
+        /* Animated Gold Border */
+        .gold-border {
+            position: relative;
+            border-radius: 1.5rem;
+        }
+
+        .gold-border::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 1.5rem;
+            padding: 2px;
+            background: linear-gradient(45deg, #d4af37, #fff8dc, #d4af37);
+            background-size: 300% 300%;
+            animation: goldMove 4s linear infinite;
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        @keyframes goldMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            100% {
+                background-position: 100% 50%;
+            }
+        }
+
+        /* Sparkle Animation */
+        .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: gold;
+            border-radius: 50%;
+            box-shadow: 0 0 10px gold;
+            animation: sparkleAnim 3s infinite ease-in-out;
+        }
+
+        @keyframes sparkleAnim {
+            0% {
+                opacity: 0;
+                transform: translateY(0px);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateY(-10px);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(0px);
+            }
+        }
+
+        /* Hero Background */
+        .hero-bg {
+            background: url('your-background-image.jpg') center/cover no-repeat;
+            position: relative;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.4));
+        }
+
+        /* Glow Animation */
+        .glow-text {
+            text-shadow: 0 0 10px #fff, 0 0 20px #f472b6, 0 0 40px #f43f5e;
+            animation: glowPulse 2s infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            from {
+                text-shadow: 0 0 10px #fff, 0 0 20px #f472b6;
+            }
+
+            to {
+                text-shadow: 0 0 20px #fff, 0 0 40px #f43f5e;
+            }
+        }
+
+        /* Floating Hearts */
+        .heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.6);
+            animation: floatUp 8s linear infinite;
+            font-size: 20px;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-600px);
+                opacity: 0;
+            }
+        }
+
+        /* Scroll Down Indicator */
+        .scroll-down {
+            position: absolute;
+            bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        /* Golden Shimmer Text */
+        .gold-text {
+            background: linear-gradient(90deg, #fff, #ffd700, #fff);
+            background-size: 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200%;
+            }
+
+            100% {
+                background-position: 200%;
+            }
+        }
+
+        /* Glass Countdown Box */
+        .glass-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Night Sky Stars */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: black;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            from {
+                opacity: 0.2;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .gold-text:hover {
+            transform: perspective(500px) rotateY(10deg);
+            transition: 0.5s;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-rose-50 via-orange-50 to-yellow-50 text-gray-800">
+
+    <!-- MUSIC -->
+    <audio id="bgMusic" loop>
+        <source src="Hamari Shaadi Mein - Babul Supriyo (youtube).mp3" type="audio/mp3">
+    </audio>
+
+    <button onclick="toggleMusic()"
+        class="fixed bottom-5 right-5 bg-rose-500 text-white px-4 py-2 rounded-full shadow-lg z-50">
+        🎶 Music
+    </button>
+
+    <!-- CINEMATIC ENTRY SCREEN -->
+    <div id="introScreen"
+        class="fixed inset-0 bg-black flex items-center justify-center z-[9999] text-white text-center">
+
+        <div class="animate-pulse">
+            <h1 class="text-4xl md:text-6xl font-bold tracking-widest">
+                ANURAG & LAXMI
+            </h1>
+            <p class="mt-6 text-lg opacity-80">
+                Are Getting Married 💍
+            </p>
+
+            <button onclick="enterSite()"
+                class="mt-10 px-8 py-3 bg-rose-500 hover:bg-rose-600 rounded-full text-lg transition">
+                Enter Celebration ✨
+            </button>
+        </div>
+
+    </div>
+
+
+    <!-- ULTRA CINEMATIC HERO -->
+    <section
+        class="relative min-h-screen flex flex-col items-center justify-center text-center px-6 text-white overflow-hidden">
+
+        <!-- ⭐ STARS BACKGROUND (PASTE HERE — FIRST) -->
+        <div class="stars" id="stars"></div>
+
+        <!-- Background Image -->
+        <div class="absolute inset-0">
+            <img src="your-background.jpg" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black/60"></div>
+        </div>
+
+        <!-- Floating Lights -->
+        <div class="absolute top-10 left-10 text-2xl animate-bounce">✨</div>
+        <div class="absolute top-40 right-20 text-2xl animate-pulse">💫</div>
+        <div class="absolute bottom-40 left-20 text-2xl animate-bounce">✨</div>
+
+        <div class="relative z-10">
+
+            <h1 class="text-5xl md:text-8xl font-bold tracking-wider gold-text">
+                ANURAG <span class="text-rose-400">&</span> LAXMI
+            </h1>
+
+            <p class="mt-6 text-xl md:text-2xl italic text-rose-200">
+                Together With Their Families Invite You
+            </p>
+
+            <!-- Glass Countdown -->
+            <div class="flex flex-wrap justify-center gap-6 mt-12">
+
+                <div class="glass-box">
+                    <span id="days" class="text-3xl font-bold"></span>
+                    <p>Days</p>
+                </div>
+
+                <div class="glass-box">
+                    <span id="hours" class="text-3xl font-bold"></span>
+                    <p>Hours</p>
+                </div>
+
+                <div class="glass-box">
+                    <span id="minutes" class="text-3xl font-bold"></span>
+                    <p>Minutes</p>
+                </div>
+
+                <div class="glass-box">
+                    <span id="seconds" class="text-3xl font-bold"></span>
+                    <p>Seconds</p>
+                </div>
+
+            </div>
+
+            <a href="#venue"
+                class="inline-block mt-12 px-8 py-3 bg-rose-500 hover:bg-rose-600 rounded-full text-lg font-semibold shadow-lg transition">
+                View Wedding Details 💍
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <section class="py-20 bg-yellow-50 text-center relative overflow-hidden">
+
+        <div
+            class="max-w-3xl mx-auto bg-white p-10 rounded-2xl shadow-2xl transform transition duration-700 hover:scale-105">
+
+            <h2 class="text-3xl font-bold mb-6">Wedding Invitation</h2>
+
+            <p class="text-lg leading-relaxed">
+                With the blessings of our parents, we request the honor of your presence
+                at the wedding ceremony of <strong>Anurag & Laxmi</strong>.
+                Join us in celebrating love, laughter and a lifetime of happiness.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- COUPLE -->
+    <section class="py-20 bg-white reveal">
+        <h2 class="text-4xl text-center mb-3">Meet the Couple</h2>
+        <div class="flex justify-center mb-10">
+            <div class="diya"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto px-6">
+
+            <!-- Groom -->
+            <div class="flip-card h-[420px]">
+                <div class="flip-card-inner">
+                    <div class="flip-front bg-rose-100 gold flex flex-col items-center justify-center text-center p-6">
+                        <h3 class="text-2xl font-semibold">🤵 Groom – ANURAG</h3>
+                        <img src="Screenshot 2026-02-08 144621.png"
+                            class="w-52 h-52 mt-6 rounded-full object-cover border-4 border-white shadow-xl">
+                        <p class="mt-4 italic text-sm">Tap / Hover ✨</p>
+                    </div>
+                    <div
+                        class="flip-back bg-white gold flex flex-col items-center justify-center p-8 text-center space-y-4">
+
+                        <p class="text-lg font-semibold text-gray-800">
+                            Son of<br>
+                            <span class="text-rose-600">
+                                Mr. Arvind Upadhyay & Mrs. Sangeeta Upadhyay
+                            </span>
+                        </p>
+
+                        <div class="w-14 h-1 bg-rose-400 rounded-full"></div>
+
+                        <p class="text-gray-700 leading-relaxed">
+                            A handsome and dedicated police officer, admired for his courage,
+                            discipline, integrity, and values shaped by love, respect, and family.
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Bride -->
+            <div class="flip-card h-[420px]">
+                <div class="flip-card-inner">
+                    <div
+                        class="flip-front bg-orange-100 gold flex flex-col items-center justify-center text-center p-6">
+                        <h3 class="text-2xl font-semibold">👰 Bride – LAXMI</h3>
+                        <img src="Screenshot 2026-02-08 144204.png"
+                            class="w-52 h-52 mt-6 rounded-full object-cover border-4 border-white shadow-xl">
+                        <p class="mt-4 italic text-sm">Tap / Hover ✨</p>
+                    </div>
+                    <div
+                        class="flip-back bg-white gold flex flex-col items-center justify-center p-8 text-center space-y-4">
+
+                        <p class="text-lg font-semibold text-gray-800">
+                            Daughter of<br>
+                            <span class="text-orange-500">
+                                Mr. Brijesh Nagaich & Mrs. Nagaich
+                            </span>
+                        </p>
+
+                        <div class="w-14 h-1 bg-orange-400 rounded-full"></div>
+
+                        <p class="text-gray-700 leading-relaxed">
+                            A graceful soul blessed with elegance, warmth, and a radiant smile,
+                            spreading joy and love wherever she goes.
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- EVENTS -->
+    <section class="py-20 bg-gradient-to-r from-yellow-50 to-rose-50 reveal">
+        <h2 class="text-4xl text-center mb-12">Wedding Events</h2>
+
+        <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto px-6">
+            <div class="bg-white p-6 rounded-xl shadow hover:scale-105 transition">
+                <h3 class="text-xl font-semibold">💛 Haldi</h3>
+                <p>24 February | 10 AM</p>
+                <p>Basiya Gange – Ghar ka Aangan</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow hover:scale-105 transition">
+                <h3 class="text-xl font-semibold">💃 Sangeet</h3>
+                <p>24 February | 7 PM</p>
+                <p>Basiya Gange – Dillan</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow hover:scale-105 transition">
+                <h3 class="text-xl font-semibold">💍 Wedding</h3>
+                <p>25 February | 6 PM</p>
+                <p>Aadarsh Garden, Sagar (M.P)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="py-20 bg-white reveal">
+        <h2 class="text-4xl text-center mb-12">Gallery of Engagement</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-6xl mx-auto px-6">
+            <img src="Screenshot 2026-02-08 101522.png" class="rounded-xl hover:scale-105 transition">
+            <img src="Screenshot 2026-02-08 101531.png" class="rounded-xl hover:scale-105 transition">
+            <img src="Screenshot 2026-02-08 101542.png" class="rounded-xl hover:scale-105 transition">
+            <img src="Screenshot 2026-02-08 101737.png" class="rounded-xl hover:scale-105 transition">
+        </div>
+    </section>
+
+    <!-- GET YOUR PHOTOS SECTION -->
+    <section id="photos" class="py-24 bg-gradient-to-br from-yellow-50 via-white to-rose-50 reveal">
+
+        <h2 class="text-4xl md:text-5xl text-center mb-6 font-bold text-rose-600">
+            Get Your Photos Here 📸
+        </h2>
+
+        <p class="text-center text-gray-600 mb-12 px-4">
+            All wedding moments captured beautifully. Click below to view & download.
+        </p>
+
+        <div class="flex justify-center">
+            <a href="https://drive.google.com/drive/folders/1CGWohiSxUdVxJ6UEF71IGshwQOgBnXd6" target="_blank"
+                class="inline-flex items-center gap-3 px-10 py-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-lg font-semibold rounded-full shadow-xl hover:scale-105 transition duration-300">
+
+                📁 Open Google Drive
+            </a>
+        </div>
+
+    </section>
+
+
+    <!-- VENUE & GOOGLE MAP SECTION -->
+    <section id="venue" class="py-20 bg-rose-50">
+        <h2 class="text-4xl text-center font-semibold mb-10">
+            Wedding Venue
+        </h2>
+
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="rounded-2xl overflow-hidden shadow-xl border-4 border-white">
+                <iframe src="https://www.google.com/maps?q=Aadarsh+Garden+Sagar+MP&output=embed"
+                    class="w-full h-[450px]" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+
+            <!-- Optional Venue Text -->
+            <div class="text-center mt-6 text-lg">
+                <p class="font-semibold">📍 Aadarsh Garden, Motinagar Sagar (M.P.)</p>
+                <p class="text-gray-600">Easy parking • Prime location • Well connected</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- RSVP -->
+    <form onsubmit="sendRSVP(event)" class="max-w-xl mx-auto bg-white p-8 rounded-xl shadow space-y-4">
+
+        <input id="name" type="text" required placeholder="Your Name" class="w-full p-3 border rounded">
+
+        <input id="phone" type="tel" required placeholder="Your Mobile Number" class="w-full p-3 border rounded">
+
+        <textarea id="query" required rows="4" placeholder="Write your query here..."
+            class="w-full p-3 border rounded"></textarea>
+
+        <button type="submit" class="w-full bg-rose-500 text-white py-3 rounded-xl">
+            Send Query via WhatsApp
+        </button>
+    </form>
+
+    <!-- ROYAL CONTACT SECTION -->
+    <section id="contact" class="py-24 bg-gradient-to-br from-rose-50 via-white to-orange-50 reveal">
+
+        <h2 class="text-4xl md:text-5xl text-center mb-4 font-bold text-rose-600">
+            Get In Touch 💌
+        </h2>
+
+        <p class="text-center text-gray-600 mb-16 px-4">
+            We would love to hear from you. Feel free to connect anytime.
+        </p>
+
+        <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
+
+            <!-- CALL CARD -->
+            <div class="relative group">
+
+                <div
+                    class="absolute inset-0 bg-gradient-to-r from-rose-400 to-pink-500 rounded-3xl blur opacity-25 group-hover:opacity-60 transition duration-500">
+                </div>
+
+                <div
+                    class="relative backdrop-blur-lg bg-white/70 p-10 rounded-3xl shadow-xl text-center border border-white/40 transition duration-500 group-hover:scale-105">
+
+                    <div class="text-5xl mb-5 group-hover:animate-bounce">📞</div>
+
+                    <h3 class="text-2xl font-semibold mb-3">Call Us</h3>
+
+                    <a href="tel:+918224020496"
+                        class="text-lg font-medium text-gray-800 hover:text-rose-600 transition break-words">
+                        +91 8224020496
+                    </a>
+
+                    <p class="text-sm text-gray-500 mt-3">
+                        Available: 10 AM – 9 PM
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- WHATSAPP CARD -->
+            <div class="relative group">
+
+                <div
+                    class="absolute inset-0 bg-gradient-to-r from-green-400 to-emerald-500 rounded-3xl blur opacity-25 group-hover:opacity-60 transition duration-500">
+                </div>
+
+                <div
+                    class="relative backdrop-blur-lg bg-white/70 p-10 rounded-3xl shadow-xl text-center border border-white/40 transition duration-500 group-hover:scale-105">
+
+                    <div class="text-5xl mb-5 group-hover:animate-pulse">💬</div>
+
+                    <h3 class="text-2xl font-semibold mb-3">WhatsApp</h3>
+
+                    <a href="https://wa.me/918224020496" target="_blank"
+                        class="text-lg font-medium text-gray-800 hover:text-green-600 transition">
+                        Chat on WhatsApp
+                    </a>
+
+                    <p class="text-sm text-gray-500 mt-3">
+                        Quick response guaranteed
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- EMAIL CARD -->
+            <div class="relative group">
+
+                <div
+                    class="absolute inset-0 bg-gradient-to-r from-orange-400 to-yellow-500 rounded-3xl blur opacity-25 group-hover:opacity-60 transition duration-500">
+                </div>
+
+                <div
+                    class="relative backdrop-blur-lg bg-white/70 p-10 rounded-3xl shadow-xl text-center border border-white/40 transition duration-500 group-hover:scale-105">
+
+                    <div class="text-5xl mb-5 group-hover:animate-bounce">📧</div>
+
+                    <h3 class="text-2xl font-semibold mb-3">Email</h3>
+
+                    <a href="mailto:Anshulupadhyay544@gmail.com"
+                        class="text-lg font-medium text-gray-800 hover:text-orange-600 transition break-words">
+                        Anshulupadhyay544@gmail.com
+                    </a>
+
+                    <p class="text-sm text-gray-500 mt-3">
+                        Response within 24 hours
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+
+
+
+
+    <footer class="py-6 text-center bg-white text-sm">
+        Made with ❤️ for Anurag & Laxmi
+    </footer>
+
+    <script>
+        const weddingDate = new Date("February 25, 2026 18:00:00").getTime();
+        let fireworksStarted = false;
+
+        setInterval(() => {
+            const now = new Date().getTime();
+            const diff = weddingDate - now;
+
+            if (diff <= 0 && !fireworksStarted) {
+                fireworksStarted = true;
+
+                setInterval(() => {
+                    confetti({
+                        particleCount: 200,
+                        spread: 160,
+                        origin: { y: 0.6 }
+                    });
+                }, 1000);
+            }
+
+            days.innerText = Math.floor(diff / 86400000);
+            hours.innerText = Math.floor(diff / 3600000) % 24;
+            minutes.innerText = Math.floor(diff / 60000) % 60;
+            seconds.innerText = Math.floor(diff / 1000) % 60;
+
+        }, 1000);
+
+
+        /* Music */
+        function toggleMusic() {
+            const m = document.getElementById("bgMusic");
+            m.paused ? m.play() : m.pause();
+        }
+
+        /* Confetti */
+        window.onload = () => confetti({ particleCount: 120, spread: 90, origin: { y: .6 } });
+
+        /* Royal Rose Petals */
+        for (let i = 0; i < 25; i++) {
+            const petal = document.createElement("div");
+            petal.innerHTML = "🌹";
+            petal.style.position = "fixed";
+            petal.style.top = "-50px";
+            petal.style.left = Math.random() * 100 + "vw";
+            petal.style.fontSize = (Math.random() * 15 + 15) + "px";
+            petal.style.animation = `fall ${Math.random() * 5 + 5}s linear infinite`;
+            petal.style.zIndex = "0";
+            document.body.appendChild(petal);
+        }
+
+
+        /* Reveal */
+        const r = document.querySelectorAll(".reveal");
+        window.addEventListener("scroll", () => r.forEach(e => {
+            if (e.getBoundingClientRect().top < window.innerHeight - 100)
+                e.classList.add("active");
+        }));
+
+        /* Mobile Flip */
+        document.querySelectorAll(".flip-card").forEach(c => {
+            c.addEventListener("click", () => c.querySelector(".flip-card-inner").classList.toggle("rotate"));
+        });
+
+        /* Auto Music */
+        let started = false;
+        window.addEventListener("scroll", () => {
+            if (!started) { bgMusic.play(); started = true; }
+        });
+
+        /* RSVP WhatsApp */
+        function sendRSVP(e) {
+            e.preventDefault();
+
+            const userName = document.getElementById("name").value;
+            const userPhone = document.getElementById("phone").value;
+            const userQuery = document.getElementById("query").value;
+
+            const message =
+                `Wedding Query – Anurag & Laxmi 💍
+Name: ${userName}
+Mobile: ${userPhone}
+Query: ${userQuery}`;
+
+            const encodedMessage = encodeURIComponent(message);
+
+            window.open(
+                `https://wa.me/918224020496?text=${encodedMessage}`,
+                "_blank"
+            );
+        }
+
+
+        /* Intro Screen */
+        function enterSite() {
+            document.getElementById("introScreen").style.display = "none";
+
+            const music = document.getElementById("bgMusic");
+            music.volume = 0;
+            music.play();
+
+            let fade = setInterval(() => {
+                if (music.volume < 1) {
+                    music.volume += 0.05;
+                } else {
+                    clearInterval(fade);
+                }
+            }, 200);
+        }
+
+        /* Generate Stars */
+        for (let i = 0; i < 120; i++) {
+            const star = document.createElement("div");
+            star.className = "star";
+            star.style.top = Math.random() * 100 + "%";
+            star.style.left = Math.random() * 100 + "%";
+            star.style.animationDuration = (Math.random() * 3 + 1) + "s";
+            document.getElementById("stars").appendChild(star);
+        }
+
+
+    </script>
+
+
+</body>
+
+</html>
